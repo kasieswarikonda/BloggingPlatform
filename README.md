@@ -169,5 +169,27 @@ Blog-Platform/
     config.js         Backend API address (window.API_BASE)
     serve.js          Small static file server for local use
     package.json      Frontend scripts
+  render.yaml       Render Blueprint: backend (Node, disk) + frontend (static)
   README.md
 ```
+
+## Deploy (Render)
+
+The repo has a `render.yaml` blueprint. It creates both parts in one click:
+
+- `blog-platform-api` — backend web service. Paid plan `0.5c-512mb` (about $7/month) with a 1 GB disk at `/data`. The database is `/data/blog.db`, photos are in `/data/uploads`, and `JWT_SECRET` is generated for you.
+- `blog-platform-web` — frontend static site (free).
+
+Steps:
+
+1. The repo must be on GitHub (branch `main`).
+2. Go to https://dashboard.render.com and sign in with GitHub.
+3. Click **New → Blueprint**, pick the `BloggingPlatform` repo, then click **Apply**.
+4. Wait until both services are live. Copy the backend URL (it ends with `.onrender.com`).
+5. Open `frontend/config.js` on GitHub, click the pencil icon, and set:
+   `window.API_BASE = 'https://YOUR-BACKEND-URL.onrender.com';`
+   Commit the change. The static site deploys again by itself.
+6. Open the frontend URL (it ends with `.onrender.com`) on any device.
+7. Optional: in the backend service, open **Environment** and add `CORS_ORIGIN` = your frontend URL, so only your page can call the API.
+
+The deployed site starts with an empty database. Your local `backend/blog.db` and `backend/uploads/` stay on your computer.

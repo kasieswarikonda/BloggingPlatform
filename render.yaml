@@ -1,0 +1,32 @@
+# Render Blueprint: creates both parts of the app in one click.
+# Backend: web service with a persistent disk (paid plan, about $7/month).
+# Frontend: static site (free).
+services:
+  - type: web
+    name: blog-platform-api
+    runtime: node
+    plan: 0.5c-512mb
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/tags
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: DB_FILE
+        value: /data/blog.db
+      - key: UPLOADS_DIR
+        value: /data/uploads
+      - key: JWT_SECRET
+        generateValue: true
+    disk:
+      name: blog-data
+      mountPath: /data
+      sizeGB: 1
+
+  - type: web
+    name: blog-platform-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: "true"
+    staticPublishPath: .
