@@ -1,3 +1,2 @@
-// Address of the backend API. Change this when the backend runs on another host or port.
-// Do not add a slash at the end.
-window.API_BASE = 'http://localhost:3000';
+// Address of the deployed Inkwell backend API.
+window.API_BASE = 'https://inkwell-blog-api-usde.onrender.com';
