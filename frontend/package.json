@@ -1,0 +1,11 @@
+{
+  "name": "blog-platform-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for the blog platform (static single-page app)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node --watch serve.js"
+  }
+}

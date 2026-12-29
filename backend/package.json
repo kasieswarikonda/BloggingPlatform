@@ -1,7 +1,7 @@
 {
-  "name": "blog-platform",
+  "name": "blog-platform-backend",
   "version": "1.0.0",
-  "description": "Blogging platform with posts, comments and user authentication",
+  "description": "Blog platform API: posts, comments, tags, likes and user authentication",
   "type": "module",
   "main": "server.js",
   "scripts": {

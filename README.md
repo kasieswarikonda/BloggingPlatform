@@ -2,6 +2,13 @@
 
 A full-stack blogging platform: write posts, add optional photos, tag them, like them, search, and talk in the comments.
 
+The project has two separate apps in one repo:
+
+- `backend/` — the REST API (Express + SQLite). It gives JSON only and stores the data.
+- `frontend/` — the web page (HTML, CSS, JS). It runs on its own and calls the API.
+
+Each app can run, deploy and change on its own.
+
 ## Features
 
 - User registration and login with hashed passwords (scrypt) and token auth.
@@ -20,16 +27,38 @@ A full-stack blogging platform: write posts, add optional photos, tag them, like
 
 Requirements: Node.js 22.5 or newer (tested on Node 24).
 
+Start the backend first. Use one terminal for the backend and one for the frontend.
+
+**1. Backend (API) — http://localhost:3000**
+
 ```bash
+cd backend
 npm install
 npm start
 ```
 
-Open http://localhost:3000.
+On first start the server creates `backend/blog.db` and `backend/uploads/`.
 
-On first start the server creates `blog.db` and an `uploads/` folder in the project folder.
+**2. Frontend (web page) — http://localhost:5500**
 
-## Environment variables
+```bash
+cd frontend
+npm start
+```
+
+The frontend has no dependencies. `npm start` runs `serve.js`, a small static file server.
+
+Open http://localhost:5500.
+
+The frontend finds the backend through `frontend/config.js`:
+
+```js
+window.API_BASE = 'http://localhost:3000';
+```
+
+Change this value if the backend runs on another host or port. The backend allows calls from other origins (CORS). Set `CORS_ORIGIN` to your frontend URL to allow only that site.
+
+## Environment variables (backend)
 
 | Name          | Default                | Meaning                                   |
 | ------------- | ---------------------- | ----------------------------------------- |
@@ -37,6 +66,13 @@ On first start the server creates `blog.db` and an `uploads/` folder in the proj
 | `DB_FILE`     | `./blog.db`            | SQLite database file path                 |
 | `UPLOADS_DIR` | `./uploads`            | Folder for uploaded photos                |
 | `JWT_SECRET`  | `dev-secret-change-me` | Secret for signing login tokens. Change it in production. |
+| `CORS_ORIGIN` | `*`                    | Frontend address allowed to call the API, for example `http://localhost:5500` |
+
+## Environment variables (frontend)
+
+| Name   | Default | Meaning                |
+| ------ | ------- | ---------------------- |
+| `PORT` | `5500`  | Port of the static file server |
 
 ## REST API
 
@@ -119,13 +155,19 @@ Errors return JSON `{ "error": "..." }` with status 400 (bad input), 401 (not lo
 
 ```
 Blog-Platform/
-  server.js         Express server and REST API
-  db.js             SQLite connection and tables (users, posts, comments, post_images, post_tags, post_likes)
-  auth.js           Password hashing and token signing
-  public/
-    index.html      Page shell
-    styles.css      Theme and responsive layout
-    app.js          Single-page frontend (router, views, API calls)
-  uploads/          Uploaded photos (created at runtime)
-  blog.db           SQLite database (created at runtime)
+  backend/            REST API only (Express + SQLite)
+    server.js         CORS, API routes, photo files
+    db.js             SQLite connection and tables (users, posts, comments, post_images, post_tags, post_likes)
+    auth.js           Password hashing and token signing
+    package.json      Backend dependencies (express) and scripts
+    uploads/          Uploaded photos (created at runtime)
+    blog.db           SQLite database (created at runtime)
+  frontend/           Web page only (static files, no dependencies)
+    index.html        Page shell
+    styles.css        Theme and responsive layout
+    app.js            Single-page app (router, views, API calls)
+    config.js         Backend API address (window.API_BASE)
+    serve.js          Small static file server for local use
+    package.json      Frontend scripts
+  README.md
 ```

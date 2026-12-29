@@ -14,8 +14,20 @@ const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 const app = express();
+
+// The frontend runs on its own address, so the API must allow cross-origin calls.
+// Set CORS_ORIGIN to your frontend URL (for example http://localhost:5500) to allow only that site.
+const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  next();
+});
+
 app.use(express.json({ limit: '15mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
 // ---------- helpers ----------
@@ -407,7 +419,8 @@ app.delete('/api/comments/:id', auth(true), (req, res) => {
 });
 
 // ---------- fallback and error handler ----------
-app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
+// This server gives only the API. The frontend is a separate app in ../frontend.
+app.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
 
 app.use((err, _req, res, _next) => {
   if (err?.type === 'entity.parse.failed') {
@@ -421,5 +434,6 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Blog platform is running at http://localhost:${PORT}`);
+  console.log(`Blog API is running at http://localhost:${PORT}`);
+  console.log(`CORS origin allowed: ${CORS_ORIGIN}`);
 });

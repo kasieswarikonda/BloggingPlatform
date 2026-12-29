@@ -193,12 +193,21 @@ function parseTagInput(value) {
 }
 
 /* ---------- API ---------- */
+// The backend runs as a separate app. Its address is set in config.js (window.API_BASE).
+const API_BASE = String(window.API_BASE || '').replace(/\/+$/, '');
+
+// Turn a backend path like "/uploads/a.png" into a full URL.
+function assetUrl(url) {
+  if (typeof url !== 'string' || /^(https?:|data:|blob:)/.test(url)) return url;
+  return API_BASE + url;
+}
+
 async function api(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
 
-  const res = await fetch(path, {
+  const res = await fetch(API_BASE + path, {
     method: options.method || 'GET',
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -436,7 +445,7 @@ async function renderHome(q = '', tag = '') {
       el('article', { class: 'card post-card' },
         cover
           ? el('a', { class: 'card-cover', href: `#/posts/${post.id}`, 'aria-hidden': 'true', tabindex: '-1' },
-              el('img', { src: cover.url, alt: '', loading: 'lazy' }))
+              el('img', { src: assetUrl(cover.url), alt: '', loading: 'lazy' }))
           : null,
         el('div', { class: 'card-body' },
           el('div', { class: 'post-head' },
@@ -626,7 +635,7 @@ async function renderEditor(postId = null) {
     const total = kept.length + newPhotos.length;
     previews.replaceChildren(
       ...kept.map((img) => el('div', { class: 'photo-tile' },
-        el('img', { src: img.url, alt: 'Attached photo' }),
+        el('img', { src: assetUrl(img.url), alt: 'Attached photo' }),
         el('button', {
           type: 'button', class: 'photo-remove', 'aria-label': 'Remove photo',
           onclick: () => { keptIds.delete(img.id); renderPreviews(); }
@@ -772,8 +781,8 @@ function imageGallery(images) {
   if (!images || images.length === 0) return null;
   return el('div', { class: `gallery gallery-${Math.min(images.length, 4)}` },
     images.map((img) =>
-      el('button', { type: 'button', class: 'gallery-item', 'aria-label': 'Open photo', onclick: () => openLightbox(img.url) },
-        el('img', { src: img.url, alt: 'Photo from this post', loading: 'lazy' })
+      el('button', { type: 'button', class: 'gallery-item', 'aria-label': 'Open photo', onclick: () => openLightbox(assetUrl(img.url)) },
+        el('img', { src: assetUrl(img.url), alt: 'Photo from this post', loading: 'lazy' })
       )
     )
   );
